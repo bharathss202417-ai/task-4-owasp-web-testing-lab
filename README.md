@@ -1,88 +1,40 @@
-cat > REPORT.md <<'EOF'
-# OWASP Web Testing Lab
-**Track:** Ethical Hacking  
-**Target:** EdVyro Vidyanta Notice Board (local lab only)  
-**Date:** 13 December 2026
+# Vidyanta Notice Board (practice target)
 
-## Scope and Safety
-Testing was performed only against the authorized local application at
-127.0.0.1:4871. Isolation check passed. No external systems were tested.
+Your practice target for the Ethical Hacking track: a small notice board for the fictional Vidyanta College, with security weaknesses planted on purpose. You set it up as your lab (Task 1), map it (Task 2), test it (Task 3) and report, fix and retest it (Task 4). The routes are not listed here: finding them is part of the work.
 
-## Confirmed Findings
+## Safety rules
 
-### AUTH-01 – Account Enumeration
-Severity: Medium
-Different login errors reveal whether an email account exists.
-Impact: Enables targeted phishing and account discovery.
-Root cause: Different authentication error messages.
-Fix: Use a generic invalid-credentials response.
+- Run it only on your own computer or your own virtual machine. It listens on `127.0.0.1:4871` and must stay that way:
+  never deploy it, never expose the port, never point a tool at any other address.
+- Every person and notice in it is fictional. The test accounts below are for this lab only.
+- Stop the server (Ctrl+C) when you are not using it.
 
-### AUTH-04 – Missing Session Cookie Flags
-Severity: Medium
-Session cookie lacked HttpOnly, SameSite and explicit expiry attributes.
-Impact: Increases session theft and cross-site request risks.
-Root cause: Incomplete cookie security configuration.
-Fix: Configure HttpOnly, SameSite, Secure (HTTPS) and appropriate expiry.
+## Run it
 
-### AUTH-05 – Predictable Session Token
-Severity: Critical
-A Base64-encoded email was accepted as an authenticated session.
-Impact: Account impersonation without the account password.
-Root cause: Identity is derived directly from a predictable client-side token.
-Fix: Use cryptographically random opaque session IDs and server-side session validation.
+You need Node.js 20 or newer (22 recommended).
 
-### ACC-01 – IDOR
-Severity: High
-A student session accessed another student's user record.
-Impact: Unauthorized access to personal information.
-Root cause: Missing object-level authorization.
-Fix: Verify ownership or authorized role for every requested record.
+```bash
+npm install
+npm start        # http://localhost:4871
+npm test         # smoke tests: features that must keep working
+npm run retest   # two example retests (they fail until those weaknesses are fixed)
+```
 
-### ACC-02 – Broken Admin Access Control
-Severity: High
-A student session accessed the admin export endpoint and received CSV data.
-Impact: Unauthorized exposure of user records.
-Root cause: Missing admin-role authorization check.
-Fix: Enforce server-side admin authorization.
+## Lab test accounts
 
-### ACC-03 – Mass Assignment / Privilege Escalation
-Severity: Critical
-A student changed their role to admin through the profile update endpoint.
-Impact: Unauthorized privilege escalation.
-Root cause: Sensitive role field accepted from user-controlled input.
-Fix: Allowlist editable profile fields; assign roles only through privileged server-side functions.
+| Email | Password | Role |
+|---|---|---|
+| `meera.iyer@vidyanta.example` | `Faculty-lab-2026` | faculty |
+| `rohan.das@vidyanta.example` | `Student-lab-2026` | student |
+| `fatima.shaikh@vidyanta.example` | `Student-lab-2027` | student |
 
-### INPUT-01 – HTML Injection
-Severity: Medium
-Search input was rendered as HTML in the response.
-Impact: Can enable content injection and may create XSS risk.
-Root cause: Unescaped user-controlled search content.
-Fix: Contextually encode output and sanitize permitted HTML.
-Note: XSS was not confirmed.
+The site also has an admin account.
 
-## Configuration Observations
+## Files
 
-### SEC-01 – Missing Security Headers
-Observed response did not include CSP, X-Content-Type-Options,
-Referrer-Policy or Strict-Transport-Security.
-Fix: Configure suitable security headers; enable HSTS only over HTTPS.
+- `src/app.js`: the routes; `src/views.js`: the HTML pages; `src/data.js`: the seed data.
+- `vendor/markdown-lite/`: a small Markdown library copied into the project (read its `CHANGELOG.md`).
+- `uploads/`: the files that `/files` serves.
+- `test/smoke.test.js`: what must keep working; `test/retest.example.test.js`: the retest pattern.
 
-### SEC-02 – CORS Configuration
-Observed Access-Control-Allow-Origin: * together with
-Access-Control-Allow-Credentials: true.
-Impact: Misconfiguration; browser credentialed CORS behavior needs further validation.
-Fix: Use an explicit trusted-origin allowlist and appropriate credential policy.
-
-## Additional Authentication Observations
-- Nine failed login attempts returned HTTP 401; the correct tenth login succeeded.
-  No lockout was observed in this limited test.
-- Documented faculty lab credentials were accepted (HTTP 302).
-
-## Evidence
-Supporting minimal evidence is stored in the evidence/ directory.
-Sensitive cookie values and unnecessary personal data are excluded.
-
-## Conclusion
-Multiple authentication, access-control and input-handling weaknesses
-were confirmed in the authorized local training application.
-EOF
+Practice target made by EdVyro. Fictional data only.
